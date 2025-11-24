@@ -20,6 +20,22 @@ export default {
         title: '首页',
         showLink: VITE_HIDE_HOME === 'true' ? false : true
       }
+    },
+    {
+      path: '/child-app1/:pathMatch(.*)*',
+      component: () => import('@/views/EmptyPage.vue'),
+      meta: {
+        title: 'subap1',
+        showLink: false
+      }
+    },
+    {
+      path: '/child-app2/:pathMatch(.*)*',
+      component: () => import('@/views/EmptyPage.vue'),
+      meta: {
+        title: 'subapp2',
+        showLink: false
+      }
     }
   ]
 } satisfies RouteConfigsTable;

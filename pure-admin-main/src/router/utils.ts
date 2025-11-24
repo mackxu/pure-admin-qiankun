@@ -4,10 +4,10 @@ import {
   type RouteComponent,
   createWebHistory,
   createWebHashHistory
-} from "vue-router";
-import { router } from "./index";
-import { isProxy, toRaw } from "vue";
-import { useTimeoutFn } from "@vueuse/core";
+} from 'vue-router';
+import { router } from './index';
+import { isProxy, toRaw } from 'vue';
+import { useTimeoutFn } from '@vueuse/core';
 import {
   isString,
   cloneDeep,
@@ -15,25 +15,25 @@ import {
   intersection,
   storageLocal,
   isIncludeAllChildren
-} from "@pureadmin/utils";
-import { getConfig } from "@/config";
-import { buildHierarchyTree } from "@/utils/tree";
-import { userKey, type DataInfo } from "@/utils/auth";
-import { type menuType, routerArrays } from "@/layout/types";
-import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
-import { usePermissionStoreHook } from "@/store/modules/permission";
-const IFrame = () => import("@/layout/frame.vue");
+} from '@pureadmin/utils';
+import { getConfig } from '@/config';
+import { buildHierarchyTree } from '@/utils/tree';
+import { userKey, type DataInfo } from '@/utils/auth';
+import { type menuType, routerArrays } from '@/layout/types';
+import { useMultiTagsStoreHook } from '@/store/modules/multiTags';
+import { usePermissionStoreHook } from '@/store/modules/permission';
+const IFrame = () => import('@/layout/frame.vue');
 // https://cn.vitejs.dev/guide/features.html#glob-import
-const modulesRoutes = import.meta.glob("/src/views/**/*.{vue,tsx}");
+const modulesRoutes = import.meta.glob('/src/views/**/*.{vue,tsx}');
 
 // 动态路由
-import { getAsyncRoutes } from "@/api/routes";
+import { getAsyncRoutes } from '@/api/routes';
 
 function handRank(routeInfo: any) {
   const { name, path, parentId, meta } = routeInfo;
   return isAllEmpty(parentId)
     ? isAllEmpty(meta?.rank) ||
-      (meta?.rank === 0 && name !== "Home" && path !== "/")
+      (meta?.rank === 0 && name !== 'Home' && path !== '/')
       ? true
       : false
     : false;
@@ -95,7 +95,7 @@ function filterNoPermissionTree(data: RouteComponent[]) {
 }
 
 /** 通过指定 `key` 获取父级路径集合，默认 `key` 为 `path` */
-function getParentPaths(value: string, routes: RouteRecordRaw[], key = "path") {
+function getParentPaths(value: string, routes: RouteRecordRaw[], key = 'path') {
   // 深度遍历查找
   function dfs(routes: RouteRecordRaw[], value: string, parents: string[]) {
     for (let i = 0; i < routes.length; i++) {
@@ -118,7 +118,7 @@ function getParentPaths(value: string, routes: RouteRecordRaw[], key = "path") {
   return dfs(routes, value, []);
 }
 
-/** 查找对应 `path` 的路由信息 */
+/** 递归查找对应 `path` 的路由信息 */
 function findRouteByPath(path: string, routes: RouteRecordRaw[]) {
   let res = routes.find((item: { path: string }) => item.path == path);
   if (res) {
@@ -131,6 +131,7 @@ function findRouteByPath(path: string, routes: RouteRecordRaw[]) {
       ) {
         res = findRouteByPath(path, routes[i].children);
         if (res) {
+          // todo: 多余的res处理
           return isProxy(res) ? toRaw(res) : res;
         }
       }
@@ -141,13 +142,13 @@ function findRouteByPath(path: string, routes: RouteRecordRaw[]) {
 
 /** 动态路由注册完成后，再添加全屏404（页面不存在）页面，避免刷新动态路由页面时误跳转到404页面 */
 function addPathMatch() {
-  if (!router.hasRoute("pathMatch")) {
+  if (!router.hasRoute('pathMatch')) {
     router.addRoute({
-      path: "/:pathMatch(.*)*",
-      name: "PageNotFound",
-      component: () => import("@/views/error/404.vue"),
+      path: '/:pathMatch(.*)*',
+      name: 'PageNotFound',
+      component: () => import('@/views/error/404.vue'),
       meta: {
-        title: "404",
+        title: '404',
         showLink: false
       }
     });
@@ -163,30 +164,29 @@ function handleAsyncRoutes(routeList) {
       (v: RouteRecordRaw) => {
         // 防止重复添加路由
         if (
-          router.options.routes[0].children.findIndex(
-            value => value.path === v.path
-          ) !== -1
+          router.options.routes[0].children.find(value => value.path === v.path)
         ) {
           return;
-        } else {
-          // 切记将路由push到routes后还需要使用addRoute，这样路由才能正常跳转
-          router.options.routes[0].children.push(v);
-          // 最终路由进行升序
-          ascending(router.options.routes[0].children);
-          if (!router.hasRoute(v?.name)) router.addRoute(v);
-          const flattenRouters: any = router
-            .getRoutes()
-            .find(n => n.path === "/");
-          // 保持router.options.routes[0].children与path为"/"的children一致，防止数据不一致导致异常
-          flattenRouters.children = router.options.routes[0].children;
-          router.addRoute(flattenRouters);
         }
+
+        // 切记将路由push到routes后还需要使用addRoute，这样路由才能正常跳转
+        router.options.routes[0].children.push(v);
+        // 最终路由进行升序
+        ascending(router.options.routes[0].children);
+        if (!router.hasRoute(v?.name)) router.addRoute(v);
+
+        const flattenRouters: any = router
+          .getRoutes()
+          .find(n => n.path === '/');
+        // 保持router.options.routes[0].children与path为"/"的children一致，防止数据不一致导致异常
+        flattenRouters.children = router.options.routes[0].children;
+        router.addRoute(flattenRouters);
       }
     );
     usePermissionStoreHook().handleWholeMenus(routeList);
   }
   if (!useMultiTagsStoreHook().getMultiTagsCache) {
-    useMultiTagsStoreHook().handleTags("equal", [
+    useMultiTagsStoreHook().handleTags('equal', [
       ...routerArrays,
       ...usePermissionStoreHook().flatteningRoutes.filter(
         v => v?.meta?.fixedTag
@@ -200,7 +200,7 @@ function handleAsyncRoutes(routeList) {
 function initRouter() {
   if (getConfig()?.CachingAsyncRoutes) {
     // 开启动态路由缓存本地localStorage
-    const key = "async-routes";
+    const key = 'async-routes';
     const asyncRouteList = storageLocal().getItem(key) as any;
     if (asyncRouteList && asyncRouteList?.length > 0) {
       return new Promise(resolve => {
@@ -254,7 +254,7 @@ function formatTwoStageRoutes(routesList: RouteRecordRaw[]) {
   if (routesList.length === 0) return routesList;
   const newRoutesList: RouteRecordRaw[] = [];
   routesList.forEach((v: RouteRecordRaw) => {
-    if (v.path === "/") {
+    if (v.path === '/') {
       newRoutesList.push({
         component: v.component,
         name: v.name,
@@ -273,39 +273,39 @@ function formatTwoStageRoutes(routesList: RouteRecordRaw[]) {
 /** 处理缓存路由（添加、删除、刷新） */
 function handleAliveRoute({ name }: ToRouteType, mode?: string) {
   switch (mode) {
-    case "add":
+    case 'add':
       usePermissionStoreHook().cacheOperate({
-        mode: "add",
+        mode: 'add',
         name
       });
       break;
-    case "delete":
+    case 'delete':
       usePermissionStoreHook().cacheOperate({
-        mode: "delete",
+        mode: 'delete',
         name
       });
       break;
-    case "refresh":
+    case 'refresh':
       usePermissionStoreHook().cacheOperate({
-        mode: "refresh",
+        mode: 'refresh',
         name
       });
       break;
     default:
       usePermissionStoreHook().cacheOperate({
-        mode: "delete",
+        mode: 'delete',
         name
       });
       useTimeoutFn(() => {
         usePermissionStoreHook().cacheOperate({
-          mode: "add",
+          mode: 'add',
           name
         });
       }, 100);
   }
 }
 
-/** 过滤后端传来的动态路由 重新生成规范路由 */
+/** 过滤后端传来的动态路由 重新生成规范路由: 设置component属性 */
 function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
   if (!arrRoutes || !arrRoutes.length) return;
   const modulesRoutesKeys = Object.keys(modulesRoutes);
@@ -317,7 +317,7 @@ function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
       v.redirect = v.children[0].path;
     // 父级的name属性取值：如果子级存在且父级的name属性不存在，默认取第一个子级的name；如果子级存在且父级的name属性存在，取存在的name属性，会覆盖默认值（注意：测试中发现父级的name不能和子级name重复，如果重复会造成重定向无效（跳转404），所以这里给父级的name起名的时候后面会自动加上`Parent`，避免重复）
     if (v?.children && v.children.length && !v.name)
-      v.name = (v.children[0].name as string) + "Parent";
+      v.name = (v.children[0].name as string) + 'Parent';
     if (v.meta?.frameSrc) {
       v.component = IFrame;
     } else {
@@ -337,21 +337,21 @@ function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
 /** 获取路由历史模式 https://next.router.vuejs.org/zh/guide/essentials/history-mode.html */
 function getHistoryMode(routerHistory): RouterHistory {
   // len为1 代表只有历史模式 为2 代表历史模式中存在base参数 https://next.router.vuejs.org/zh/api/#%E5%8F%82%E6%95%B0-1
-  const historyMode = routerHistory.split(",");
+  const historyMode = routerHistory.split(',');
   const leftMode = historyMode[0];
   const rightMode = historyMode[1];
   // no param
   if (historyMode.length === 1) {
-    if (leftMode === "hash") {
-      return createWebHashHistory("");
-    } else if (leftMode === "h5") {
-      return createWebHistory("");
+    if (leftMode === 'hash') {
+      return createWebHashHistory('');
+    } else if (leftMode === 'h5') {
+      return createWebHistory('');
     }
   } //has param
   else if (historyMode.length === 2) {
-    if (leftMode === "hash") {
+    if (leftMode === 'hash') {
       return createWebHashHistory(rightMode);
-    } else if (leftMode === "h5") {
+    } else if (leftMode === 'h5') {
       return createWebHistory(rightMode);
     }
   }
@@ -391,7 +391,7 @@ function getTopMenu(tag = false): menuType {
   const topMenu = handleTopMenu(
     usePermissionStoreHook().wholeMenus[0]?.children[0]
   );
-  tag && useMultiTagsStoreHook().handleTags("push", topMenu);
+  tag && useMultiTagsStoreHook().handleTags('push', topMenu);
   return topMenu;
 }
 

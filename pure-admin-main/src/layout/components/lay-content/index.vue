@@ -105,19 +105,16 @@ const transitionMain = defineComponent({
   }
 });
 const route = useRoute();
-const isMicroApp = () => {
-  console.log(route.path);
-  return route.path.includes('/subapp2/');
-};
+const isMicroApp = computed(() => route.path.includes('/child-app'));
 </script>
 
 <template>
   <section
     :class="[fixedHeader ? 'app-main' : 'app-main-nofixed-header']"
     :style="getSectionStyle"
-    :data-app="isMicroApp()"
+    :data-app="isMicroApp"
   >
-    <div v-if="isMicroApp()" id="micro-app"></div>
+    <div v-if="isMicroApp" id="micro-app"></div>
     <router-view v-else>
       <template #default="{ Component, route }">
         <LayFrame :currComp="Component" :currRoute="route">

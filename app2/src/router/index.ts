@@ -1,21 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper'
 
-export const baseUrl = '/subapp2'
+export const baseUrl = qiankunWindow.__POWERED_BY_QIANKUN__
+  ? import.meta.env.VITE_ROUTER_MICRO_PREFIX
+  : import.meta.env.BASE_URL
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    {
-      path: '/',
-      name: 'index',
-      redirect: { name: 'home' },
-    },
-    {
-      path: baseUrl,
-      name: 'subapp2',
-      redirect: { name: 'home' },
-    },
+    { path: '/', redirect: { name: 'home' } },
+    { path: baseUrl, redirect: { name: 'home' } },
     {
       path: baseUrl + '/home',
       name: 'home',

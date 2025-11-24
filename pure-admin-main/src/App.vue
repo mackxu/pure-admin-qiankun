@@ -5,22 +5,20 @@
   </el-config-provider>
 </template>
 
-<script lang="ts">
-import { defineComponent } from "vue";
-import { ElConfigProvider } from "element-plus";
-import { ReDialog } from "@/components/ReDialog";
-import zhCn from "element-plus/es/locale/lang/zh-cn";
+<script setup lang="ts">
+import { ElConfigProvider } from 'element-plus';
+import { ReDialog } from '@/components/ReDialog';
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import { onMounted } from 'vue';
+import { start } from 'qiankun';
 
-export default defineComponent({
-  name: "app",
-  components: {
-    [ElConfigProvider.name]: ElConfigProvider,
-    ReDialog
-  },
-  computed: {
-    currentLocale() {
-      return zhCn;
-    }
-  }
+// 常量可以直接定义
+const currentLocale = zhCn;
+
+onMounted(() => {
+  // start();
+  // setTimeout(() => {
+  //   start();
+  // }, 1000);
 });
 </script>

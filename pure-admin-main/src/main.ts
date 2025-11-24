@@ -22,13 +22,7 @@ import 'element-plus/dist/index.css';
 import './assets/iconfont/iconfont.js';
 import './assets/iconfont/iconfont.css';
 
-import {
-  addGlobalUncaughtErrorHandler,
-  initGlobalState,
-  registerMicroApps,
-  start,
-  type MicroAppStateActions
-} from 'qiankun';
+import { registerMicroApps, start } from 'qiankun';
 
 const app = createApp(App);
 
@@ -60,36 +54,9 @@ import 'tippy.js/themes/light.css';
 import VueTippy from 'vue-tippy';
 app.use(VueTippy);
 
-const state = { foo: false };
-const actions: MicroAppStateActions = initGlobalState(state);
+import apps from './micro-apps';
 
-actions.onGlobalStateChange((state, prev) => {
-  // state: 变更后的状态; prev 变更前的状态
-  console.log('main app: ', state, prev);
-});
-
-// setTimeout(() => {
-//   actions.setGlobalState({ foo: '123' });
-// }, 4000);
-
-registerMicroApps(
-  [
-    {
-      name: 'app2', // app name registered
-      entry: '//localhost:5173',
-      container: '#micro-app',
-      activeRule: '/subapp2'
-    }
-  ],
-  {
-    afterUnmount: app => {
-      console.log('unmount: ', app.name);
-      window.qiankunStarted = false;
-    }
-  }
-);
-
-addGlobalUncaughtErrorHandler(event => console.log('micro app: ', event));
+registerMicroApps(apps);
 
 getPlatformConfig(app).then(async config => {
   setupStore(app);

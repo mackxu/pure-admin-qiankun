@@ -18,7 +18,6 @@ const appMount = (props: QiankunProps = {}) => {
   appInstance = createApp(AppComp)
   appInstance.use(createPinia())
   appInstance.use(router)
-  // 挂载到自己的 html 中（独立运行时）或者挂载到主应用提供的容器中
   appInstance.mount(container ? container.querySelector('#app') : '#app')
 }
 
