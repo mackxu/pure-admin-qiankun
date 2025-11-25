@@ -18,7 +18,7 @@ const appMount = (props: QiankunProps = {}) => {
   appInstance = createApp(AppComp)
   appInstance.use(createPinia())
   appInstance.use(router)
-  appInstance.mount(container ? container.querySelector('#app') : '#app')
+  appInstance.mount(container ? container.querySelector('#app2') : '#app2')
 }
 
 renderWithQiankun({
